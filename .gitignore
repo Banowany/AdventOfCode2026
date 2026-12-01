@@ -1,0 +1,22 @@
+# Build output
+/target/
+*.class
+
+# Personal Advent of Code inputs
+/src/main/resources/day*/input.txt
+
+# IntelliJ IDEA
+/.idea/
+*.iml
+
+# Eclipse
+/.classpath
+/.project
+/.settings/
+
+# VS Code
+/.vscode/
+
+# OS files
+.DS_Store
+Thumbs.db
