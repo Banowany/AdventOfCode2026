@@ -24,6 +24,24 @@
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>exec-maven-plugin</artifactId>
                 <version>3.5.0</version>
+                <executions>
+                    <execution>
+                        <id>graph-svg</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <configuration>
+                            <executable>neato</executable>
+                            <arguments>
+                                <argument>-Tsvg</argument>
+                                <argument>graph.dot</argument>
+                                <argument>-o</argument>
+                                <argument>graph.svg</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
         </plugins>
     </build>

@@ -2,6 +2,12 @@
 /target/
 *.class
 
+# Graph previews
+/neato_nopos.png
+/graph_preview.jpg
+/graph.dot
+/graph.svg
+
 # Personal Advent of Code inputs
 /src/main/resources/day*/input.txt
 
