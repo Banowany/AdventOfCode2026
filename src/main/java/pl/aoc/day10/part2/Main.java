@@ -36,6 +36,10 @@ public class Main {
         var shelters = region.findCoordinates('S').stream()
             .sorted(Comparator.comparingInt(Coordinate::col))
             .toList();
+        Map<Coordinate, Integer> distancesToAssignedShelters = new HashMap<>();
+        for (Coordinate shelter : shelters) {
+            distancesToAssignedShelters.putAll(distancesFromShelter(region, shelter));
+        }
         var maximumAllowedDistance = maximumPossibleMoves(region, robots.size());
 
         Map<List<Coordinate>, Integer> realDistanceFromStart = new HashMap<>();
@@ -43,7 +47,7 @@ public class Main {
 
         var priorityQueue = new PriorityQueue<List<Coordinate>>(
             Comparator.comparingInt(state ->
-                realDistanceFromStart.get(state) + distanceToShelters(state, shelters)
+                realDistanceFromStart.get(state) + distanceToShelters(state, distancesToAssignedShelters)
             )
         );
         priorityQueue.add(robots);
@@ -107,16 +111,34 @@ public class Main {
         throw new IllegalStateException("No reachable 'S'");
     }
 
-    private static int distanceToShelters(List<Coordinate> robots, List<Coordinate> shelters) {
-        var maxDistance = 0;
-        for (int i = 0; i < robots.size(); i++) {
-            var robot = robots.get(i);
-            var shelter = shelters.get(i);
-            var distance = Math.abs(robot.row() - shelter.row())
-                + Math.abs(robot.col() - shelter.col());
-            maxDistance = Math.max(maxDistance, distance);
+    private static int distanceToShelters(
+        List<Coordinate> robots,
+        Map<Coordinate, Integer> distancesToAssignedShelters
+    ) {
+        return robots.stream()
+            .mapToInt(distancesToAssignedShelters::get)
+            .max()
+            .orElse(0);
+    }
+
+    private static Map<Coordinate, Integer> distancesFromShelter(Region region, Coordinate shelter) {
+        var distances = new HashMap<Coordinate, Integer>();
+        var queue = new ArrayDeque<Coordinate>();
+        distances.put(shelter, 0);
+        queue.add(shelter);
+
+        while (!queue.isEmpty()) {
+            var current = queue.removeFirst();
+            var nextDistance = distances.get(current) + 1;
+            for (Coordinate neighbor : region.getNeighbors(current)) {
+                if (!distances.containsKey(neighbor)) {
+                    distances.put(neighbor, nextDistance);
+                    queue.addLast(neighbor);
+                }
+            }
         }
-        return maxDistance;
+
+        return distances;
     }
 
     private static long maximumPossibleMoves(Region region, int robotCount) {
