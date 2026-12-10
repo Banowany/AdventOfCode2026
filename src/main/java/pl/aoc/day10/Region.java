@@ -14,6 +14,46 @@ public class Region {
         return lines.get(coordinate.row()).charAt(coordinate.col());
     }
 
+    public int width() {
+        return lines.get(0).length();
+    }
+
+    public Coordinate moveRight(Coordinate current) {
+        return move(current, 0, 1);
+    }
+
+    public Coordinate moveLeft(Coordinate current) {
+        return move(current, 0, -1);
+    }
+
+    public Coordinate moveUp(Coordinate current) {
+        return move(current, -1, 0);
+    }
+
+    public Coordinate moveDown(Coordinate current) {
+        return move(current, 1, 0);
+    }
+
+    private Coordinate move(Coordinate current, int rowOffset, int colOffset) {
+        var destination = Coordinate.of(
+            current.row() + rowOffset,
+            current.col() + colOffset
+        );
+
+        if (!isInside(destination) || getCharacter(destination) == '#') {
+            return current;
+        }
+
+        return destination;
+    }
+
+    private boolean isInside(Coordinate coordinate) {
+        return coordinate.row() >= 0
+            && coordinate.row() < lines.size()
+            && coordinate.col() >= 0
+            && coordinate.col() < lines.get(coordinate.row()).length();
+    }
+
     public List<Coordinate> getNeighbors(Coordinate coordinate) {
         var neighbors = new ArrayList<Coordinate>();
         addNeighborIfAvailable(neighbors, coordinate.row(), coordinate.col() - 1);
