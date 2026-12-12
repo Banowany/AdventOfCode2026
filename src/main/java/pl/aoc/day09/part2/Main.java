@@ -1,13 +1,13 @@
 package pl.aoc.day09.part2;
 
-import java.util.Scanner;
+import java.util.Map;
 
 import pl.aoc.common.Inputs;
 import pl.aoc.day09.Surroundings;
 
 public class Main {
     public static void main(String[] args) {
-        var lines = Inputs.lines("day09/example.txt");
+        var lines = Inputs.lines("day09/input.txt");
         char[][] board = lines.stream()
                 .map(String::toCharArray)
                 .toArray(char[][]::new);
@@ -35,21 +35,9 @@ public class Main {
             }
         }
 
-        var scanner = new Scanner(System.in);
-        int iteration = 0;
         while (containsEmptyCell(board)) {
-            for(int i = 0; i < rows; i++) {
-                for(int j = 0; j < cols; j++) {
-                    if (candidatesByCell[i][j] != null && candidatesByCell[i][j].length() == 1) {
-                        putConnectionHere(i, j, candidatesByCell[i][j].charAt(0), board, parent);
-                    }
-                }
-            }
-            for(int i = 0; i < rows; i++) {
-                for(int j = 0; j < cols; j++) {
-                    candidatesByCell[i][j] = findCandidatesForCell(candidatesByCell[i][j], board, i, j);
-                }
-            }
+            fillCertainCandidatesUntilStable(board, candidatesByCell, parent);
+
             for(int i = 0; i < rows; i++) {
                 for(int j = 0; j < cols; j++) {
                     if (candidatesByCell[i][j] != null) {
@@ -63,19 +51,53 @@ public class Main {
                     }
                 }
             }
-            iteration++;
-            if (iteration % 100 == 0) {
-                printBoard(board);
-                System.out.println("Naciśnij Enter, aby kontynuować...");
-                scanner.nextLine();
+
+        }
+        Map<Character, Integer> printingTimes = Map.of(
+            '|', 2,
+            '-', 3,
+            'F', 5,
+            '7', 7,
+            'L', 11,
+            'J', 13
+        );
+
+        long sum = 0;
+        for (int i = 0; i < rows; i++) {
+            for(int j = 0; j < cols; j++) {
+                if(board[i][j] != '.' && board[i][j] != '#') {
+                    var tmp = 1 + i + j*1000;
+                    sum += tmp * printingTimes.get(board[i][j]);
+                }
             }
         }
+        System.out.println(sum);
     }
 
-    private static void printBoard(char[][] board) {
-        for (char[] row : board) {
-            System.out.println(new String(row));
-        }
+    private static void fillCertainCandidatesUntilStable(char[][] board, String[][] candidatesByCell, int[] parent) {
+        int rows = board.length;
+        int cols = rows > 0 ? board[0].length : 0;
+        boolean changed;
+        do {
+            changed = false;
+            for(int i = 0; i < rows; i++) {
+                for(int j = 0; j < cols; j++) {
+                    if (board[i][j] == '.' && candidatesByCell[i][j] != null && candidatesByCell[i][j].length() == 1) {
+                        putConnectionHere(i, j, candidatesByCell[i][j].charAt(0), board, parent);
+                        changed = true;
+                    }
+                }
+            }
+            for(int i = 0; i < rows; i++) {
+                for(int j = 0; j < cols; j++) {
+                    var updatedCandidates = findCandidatesForCell(candidatesByCell[i][j], board, i, j);
+                    if (!java.util.Objects.equals(candidatesByCell[i][j], updatedCandidates)) {
+                        changed = true;
+                    }
+                    candidatesByCell[i][j] = updatedCandidates;
+                }
+            }
+        } while (changed);
     }
 
     private static boolean ifConnectionPossibleWithoutCycle(int row, int col, char connection, char[][] board, int[] parent) {
@@ -138,68 +160,39 @@ public class Main {
             var elLeft = row * rowSize + col - 1;
             var elRight = row * rowSize + col + 1;
 
-            if (isOccupiedCell(board, row, col - 1)) {
-                union(parent, elLeft, el);
-            }
-            if (isOccupiedCell(board, row, col + 1)) {
-                union(parent, elRight, el);
-            }
+            union(parent, elLeft, el);
+            union(parent, elRight, el);
         } else if (connection == '|') {
             var elUp = (row - 1) * rowSize + col;
             var elDown = (row + 1) * rowSize + col;
 
-            if (isOccupiedCell(board, row - 1, col)) {
-                union(parent, elUp, el);
-            }
-            if (isOccupiedCell(board, row + 1, col)) {
-                union(parent, elDown, el);
-            }
+            union(parent, elUp, el);
+            union(parent, elDown, el);
         } else if (connection == 'F') {
             var elDown = (row + 1) * rowSize + col;
             var elRight = row * rowSize + col + 1;
 
-            if (isOccupiedCell(board, row + 1, col)) {
-                union(parent, elDown, el);
-            }
-            if (isOccupiedCell(board, row, col + 1)) {
-                union(parent, elRight, el);
-            }
+            union(parent, elDown, el);
+            union(parent, elRight, el);
         } else if (connection == '7') {
             var elDown = (row + 1) * rowSize + col;
             var elLeft = row * rowSize + col - 1;
 
-            if (isOccupiedCell(board, row + 1, col)) {
-                union(parent, elDown, el);
-            }
-            if (isOccupiedCell(board, row, col - 1)) {
-                union(parent, elLeft, el);
-            }
+            union(parent, elDown, el);
+            union(parent, elLeft, el);
         } else if (connection == 'L') {
             var elUp = (row - 1) * rowSize + col;
             var elRight = row * rowSize + col + 1;
 
-            if (isOccupiedCell(board, row - 1, col)) {
-                union(parent, elUp, el);
-            }
-            if (isOccupiedCell(board, row, col + 1)) {
-                union(parent, elRight, el);
-            }
+            union(parent, elUp, el);
+            union(parent, elRight, el);
         } else if (connection == 'J') {
             var elUp = (row - 1) * rowSize + col;
             var elLeft = row * rowSize + col - 1;
 
-            if (isOccupiedCell(board, row - 1, col)) {
-                union(parent, elUp, el);
-            }
-            if (isOccupiedCell(board, row, col - 1)) {
-                union(parent, elLeft, el);
-            }
+            union(parent, elUp, el);
+            union(parent, elLeft, el);
         }
-    }
-
-    private static boolean isOccupiedCell(char[][] board, int row, int col) {
-        char cell = valueAt(board, row, col);
-        return cell != '.' && cell != '#';
     }
 
     private static void union(int[] parent, int el1, int el2) {
