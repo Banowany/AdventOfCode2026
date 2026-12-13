@@ -11,6 +11,9 @@
 # Personal Advent of Code inputs
 /src/main/resources/day*/input.txt
 
+# Python virtual environment
+/python/.venv/
+
 # IntelliJ IDEA
 /.idea/
 *.iml
